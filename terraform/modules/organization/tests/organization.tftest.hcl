@@ -61,6 +61,28 @@ run "organization_has_all_features_and_scps" {
   }
 }
 
+# Before any apply run on purpose: role_name and iam_user_access_to_billing
+# are in ignore_changes, so after an apply OpenTofu plans them from prior
+# (mocked) state rather than from configuration.
+run "accounts_are_never_closed_by_terraform" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for a in aws_organizations_account.this : a.close_on_deletion == false])
+    error_message = "close_on_deletion must be false: removing a line must not close an AWS account."
+  }
+
+  assert {
+    condition     = alltrue([for a in aws_organizations_account.this : a.iam_user_access_to_billing == "DENY"])
+    error_message = "Billing access for IAM users must default to DENY."
+  }
+
+  assert {
+    condition     = aws_organizations_account.this["prod"].role_name == "OrganizationAccountAccessRole"
+    error_message = "The account access role must keep the AWS default name."
+  }
+}
+
 run "default_ou_tree_has_two_levels" {
   command = apply
 
@@ -82,25 +104,6 @@ run "default_ou_tree_has_two_levels" {
   assert {
     condition     = aws_organizations_organizational_unit.top["security"].parent_id == "r-ab12"
     error_message = "Top-level OUs must sit under the root."
-  }
-}
-
-run "accounts_are_never_closed_by_terraform" {
-  command = plan
-
-  assert {
-    condition     = alltrue([for a in aws_organizations_account.this : a.close_on_deletion == false])
-    error_message = "close_on_deletion must be false: removing a line must not close an AWS account."
-  }
-
-  assert {
-    condition     = alltrue([for a in aws_organizations_account.this : a.iam_user_access_to_billing == "DENY"])
-    error_message = "Billing access for IAM users must default to DENY."
-  }
-
-  assert {
-    condition     = aws_organizations_account.this["prod"].role_name == "OrganizationAccountAccessRole"
-    error_message = "The account access role must keep the AWS default name."
   }
 }
 
