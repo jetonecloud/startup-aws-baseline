@@ -14,11 +14,7 @@ formatter: markdown table
 version: ""
 
 content: |-
-  ## Inputs
-
   {{ .Inputs }}
-
-  ## Outputs
 
   {{ .Outputs }}
 
