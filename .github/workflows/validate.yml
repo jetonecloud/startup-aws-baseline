@@ -43,10 +43,17 @@ jobs:
       - name: terraform fmt -check
         run: terraform fmt -check -recursive terraform/
 
+      # Modules that take an aliased provider (configuration_aliases)
+      # cannot be validated standalone; the examples that call them
+      # validate them, and terraform test covers them.
       - name: terraform validate (all modules and examples)
         run: |
           set -euo pipefail
           for dir in terraform/modules/*/ terraform/examples/*/; do
+            if grep -q configuration_aliases "${dir}versions.tf" 2>/dev/null; then
+              echo "skip ${dir}: aliased provider, validated via examples"
+              continue
+            fi
             echo "::group::validate ${dir}"
             terraform -chdir="${dir}" init -backend=false -no-color
             terraform -chdir="${dir}" validate -no-color
@@ -90,7 +97,9 @@ jobs:
           for dir in terraform/modules/*/; do
             echo "::group::tofu ${dir}"
             tofu -chdir="${dir}" init -backend=false -no-color
-            tofu -chdir="${dir}" validate -no-color
+            if ! grep -q configuration_aliases "${dir}versions.tf"; then
+              tofu -chdir="${dir}" validate -no-color
+            fi
             if [ -d "${dir}tests" ]; then
               tofu -chdir="${dir}" test -no-color
             fi

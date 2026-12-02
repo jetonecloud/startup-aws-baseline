@@ -1,21 +1,6 @@
 # Trivy misconfiguration findings that are deliberate in this repo.
-# Each entry states why. An unexplained entry is not acceptable --
+# Each entry must state why. An unexplained entry is not acceptable --
 # see CONTRIBUTING.md.
-
-# AVD-AWS-0057: IAM policy with wildcard resource.
 #
-# Two kinds, both commented in the source:
-#   * SCP statements. A service control policy is a guardrail across a
-#     whole OU; "Resource": "*" with a Deny is the point. SCPs never
-#     grant anything.
-#   * The KMS key policy for the CloudTrail key, where "*" means "this
-#     key" and access is bounded by aws:SourceArn and the encryption
-#     context condition.
-AVD-AWS-0057
-
-# AVD-AWS-0178: VPC Flow Logs not enabled.
-#
-# False positive: the vpc module enables flow logs by default
-# (flow_logs_enabled = true) and terraform test asserts it. Trivy cannot
-# resolve the count expression on the aws_flow_log resource.
-AVD-AWS-0178
+# Empty on purpose: the HIGH and CRITICAL scan is clean without any
+# suppression. Keep it that way, or explain the entry you add.

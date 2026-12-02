@@ -28,8 +28,14 @@ fmt:
 fmt-check:
 	$(TF) fmt -check -recursive $(TF_DIR)
 
+# Modules that take an aliased provider (configuration_aliases) cannot be
+# validated standalone: Terraform has no configuration for the alias. They
+# are validated through the examples that call them, and by terraform test.
 validate:
 	@set -e; for d in $(TF_DIR)/modules/*/ $(TF_DIR)/examples/*/; do \
+	  if grep -q configuration_aliases "$$d"versions.tf 2>/dev/null; then \
+	    echo "== skip $$d (aliased provider; covered by examples and tests)"; continue; \
+	  fi; \
 	  echo "== validate $$d"; \
 	  $(TF) -chdir="$$d" init -backend=false -no-color >/dev/null; \
 	  $(TF) -chdir="$$d" validate -no-color; \

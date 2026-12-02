@@ -24,11 +24,20 @@ skip-check:
   # kit. Add one when you add a SIEM.
   - CKV2_AWS_62 # S3 buckets should have event notifications enabled
 
-  # Shipping the trail to CloudWatch Logs as well as S3 doubles the
-  # ingest cost for an org of any size. It is available behind
-  # cloudwatch_logs_enabled, off by default, with the cost in the
-  # variable description.
+  # Shipping the trail to CloudWatch Logs as well as S3 roughly doubles
+  # what an organization pays for audit logs. The S3 copy is complete and
+  # queryable with Athena; add a CloudWatch destination when you have
+  # metric filters that need it.
   - CKV2_AWS_10 # CloudTrail should be integrated with CloudWatch Logs
+
+  # VPC flow logs: CloudWatch Logs already encrypts at rest. A customer
+  # key is available through flow_logs_kms_key_arn; requiring one would
+  # add a key policy every startup has to maintain for REJECT records.
+  - CKV_AWS_158 # CloudWatch Log Group should be encrypted by KMS
+
+  # Flow logs default to 30 days. A year of flow logs costs more than
+  # the VPC; audit retention lives in the CloudTrail bucket instead.
+  - CKV_AWS_338 # CloudWatch log groups should retain logs for at least 1 year
 
   # KMS key policies attach to exactly one key, and "*" inside them means
   # "this key". A key policy cannot name its own ARN. Scoping is done
