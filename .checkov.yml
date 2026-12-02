@@ -1,0 +1,39 @@
+---
+# Checkov configuration.
+#
+# Every skip below carries its reason. A skip without a reason is not
+# acceptable in this repo -- see CONTRIBUTING.md.
+quiet: true
+compact: true
+framework:
+  - terraform
+
+skip-check:
+  # The log archive bucket deliberately has no access-logging bucket.
+  # Adding one creates a second bucket that itself wants access logging,
+  # and the recursion has to stop somewhere. CloudTrail data events are
+  # the better control for a bucket that holds audit logs.
+  - CKV_AWS_18 # S3 bucket should have access logging enabled
+
+  # Cross-region replication of audit logs is a data-residency decision
+  # this kit should not make for you. Versioning, SSE-KMS, a deny-delete
+  # bucket policy and the SCP that protects the trail are on by default.
+  - CKV_AWS_144 # S3 bucket should have cross-region replication enabled
+
+  # S3 event notifications on the log bucket have no consumer in this
+  # kit. Add one when you add a SIEM.
+  - CKV2_AWS_62 # S3 buckets should have event notifications enabled
+
+  # Shipping the trail to CloudWatch Logs as well as S3 doubles the
+  # ingest cost for an org of any size. It is available behind
+  # cloudwatch_logs_enabled, off by default, with the cost in the
+  # variable description.
+  - CKV2_AWS_10 # CloudTrail should be integrated with CloudWatch Logs
+
+  # KMS key policies attach to exactly one key, and "*" inside them means
+  # "this key". A key policy cannot name its own ARN. Scoping is done
+  # with aws:SourceArn and kms:EncryptionContext conditions, which is
+  # what AWS's documented CloudTrail key policy does.
+  - CKV_AWS_109 # IAM policies should not allow permissions without constraints
+  - CKV_AWS_111 # IAM policies should not allow write access without constraints
+  - CKV_AWS_356 # IAM policy documents should not allow "*" as a resource
