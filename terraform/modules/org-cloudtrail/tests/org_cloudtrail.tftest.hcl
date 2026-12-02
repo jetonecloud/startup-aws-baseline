@@ -141,5 +141,5 @@ run "retention_shorter_than_archive_is_refused" {
     retention_days = 30
   }
 
-  expect_failures = [var.retention_days]
+  expect_failures = [aws_s3_bucket_lifecycle_configuration.logs]
 }

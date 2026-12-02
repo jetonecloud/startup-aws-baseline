@@ -40,8 +40,8 @@ variable "retention_days" {
   default     = 365
 
   validation {
-    condition     = var.retention_days == 0 || var.retention_days > var.glacier_transition_days
-    error_message = "retention_days must be 0 (forever) or longer than glacier_transition_days."
+    condition     = var.retention_days >= 0
+    error_message = "retention_days must be 0 (forever) or a positive number of days."
   }
 }
 

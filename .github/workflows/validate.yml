@@ -70,6 +70,9 @@ jobs:
           for dir in terraform/modules/*/; do
             if [ -d "${dir}tests" ]; then
               echo "::group::test ${dir}"
+              # Not every module was initialised by the validate step
+              # (aliased-provider modules are skipped there).
+              terraform -chdir="${dir}" init -backend=false -no-color
               terraform -chdir="${dir}" test -no-color
               echo "::endgroup::"
             fi

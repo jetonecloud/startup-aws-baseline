@@ -192,6 +192,16 @@ resource "aws_s3_bucket_lifecycle_configuration" "logs" {
   }
 
   depends_on = [aws_s3_bucket_versioning.logs]
+
+  lifecycle {
+    # A precondition rather than a variable validation: validations that
+    # refer to another variable need Terraform/OpenTofu 1.9, and this
+    # module supports 1.7.
+    precondition {
+      condition     = var.retention_days == 0 || var.retention_days > var.glacier_transition_days
+      error_message = "retention_days must be 0 (forever) or longer than glacier_transition_days."
+    }
+  }
 }
 
 # Bucket policy, following AWS's documented organization trail policy:
