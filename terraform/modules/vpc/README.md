@@ -49,9 +49,10 @@ for how to tell.
 
 ## Things to know
 
-- **IPv6 egress depends on the destination.** GitHub.com, for one, still
-  has no IPv6 for git over HTTPS. Check what your workloads call before
-  you commit to `nat_mode = "none"` in production.
+- **IPv6 egress depends on the destination.** Plenty of large services
+  (GitHub.com has long been one) publish no AAAA record. Check what your
+  workloads call before you commit to `nat_mode = "none"` in production;
+  [`docs/no-nat.md`](../../../docs/no-nat.md) shows how.
 - **Lambda in a VPC and IPv6** need `ipv6_allowed_for_dual_stack = true` on
   the function's `vpc_config`.
 - **Flow logs record REJECT traffic only by default**, kept 30 days. `ALL`
