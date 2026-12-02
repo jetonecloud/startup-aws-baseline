@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars (or prod.tfvars, staging.tfvars...) and edit.
+
+account_id = "222222222222"
+region     = "us-east-1"
+name       = "prod"
+cidr_block = "10.10.0.0/16"
+
+# "none" costs nothing. Switch to "single" only when something you call
+# is IPv4-only and has no VPC endpoint.
+nat_mode = "none"
+
+# Typical for ECS or EKS on private subnets with no NAT: pull images from
+# ECR, ship logs, get credentials. Remove what you do not use; each one is
+# about $14.60/month across two AZs.
+interface_endpoints = ["ecr.api", "ecr.dkr", "logs", "sts"]
+
+tags = {
+  environment = "prod"
+}

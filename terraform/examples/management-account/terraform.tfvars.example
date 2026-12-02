@@ -1,0 +1,31 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is gitignored.
+
+region          = "us-east-1"
+allowed_regions = ["us-east-1", "eu-west-1"]
+
+# Emails must be unique across all of AWS and are root sign-ins. Use a
+# group mailbox with plus-addressing, not one person's inbox.
+accounts = {
+  log_archive = { name = "log-archive", email = "aws+log-archive@example.com", ou = "security" }
+  shared      = { name = "shared-services", email = "aws+shared@example.com", ou = "infrastructure" }
+  prod        = { name = "prod", email = "aws+prod@example.com", ou = "prod" }
+  staging     = { name = "staging", email = "aws+staging@example.com", ou = "nonprod" }
+}
+
+# Flip to true after enabling IAM Identity Center in the console.
+identity_center_enabled = false
+
+assignments = [
+  { group = "aws-admins", permission_set = "AdministratorAccess", accounts = ["log_archive", "shared", "prod", "staging"] },
+  { group = "aws-engineers", permission_set = "PowerUserAccess", accounts = ["staging"] },
+  { group = "aws-engineers", permission_set = "ReadOnlyAccess", accounts = ["prod", "shared"] },
+  { group = "aws-readonly", permission_set = "ReadOnlyAccess", accounts = ["prod", "staging"] },
+  { group = "aws-billing", permission_set = "Billing", accounts = ["prod", "staging"] },
+]
+
+require_imdsv2            = true
+deny_iam_user_access_keys = false
+
+tags = {
+  owner = "platform"
+}
